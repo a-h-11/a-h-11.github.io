@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Gender Vector Compass</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-color: #ffffff;
+            --accent-blue: #3498db;
+            --accent-pink: #e91e63;
+            --accent-purple: #9b59b6;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+            box-sizing: border-box;
+        }
+        h1 { text-align: center; margin-bottom: 5px; color: var(--accent-purple); }
+        .subtitle { text-align: center; color: #888; margin-bottom: 25px; font-size: 0.9em; }
+        .mode-toggle {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        button {
+            background: #333;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        button.active {
+            background: var(--accent-purple);
+        }
+        .section { display: none; }
+        .section.active { display: block; }
+        /* Simple Mode */
+        .slider-container { margin: 40px 0; position: relative; }
+        input[type=range] {
+            width: 100%;
+            -webkit-appearance: none;
+            background: linear-gradient(to right, var(--accent-blue), var(--accent-purple), var(--accent-pink));
+            height: 15px;
+            border-radius: 10px;
+            outline: none;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: #fff;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+        }
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 0.85em;
+            color: #aaa;
+        }
+        /* Advanced Mode */
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; }
+        select, input[type=number] {
+            width: 100%;
+            padding: 10px;
+            background: #2a2a2a;
+            border: 1px solid #444;
+            color: #fff;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+        /* Output Box */
+        .result-box {
+            background: #252525;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 5px solid var(--accent-purple);
+            margin-top: 30px;
+            text-align: center;
+        }
+        .result-val { font-size: 1.8em; font-weight: bold; margin: 10px 0; color: #fff; }
+        /* Footer Credits */
+        footer {
+            margin-top: 40px;
+            font-size: 0.8em;
+            color: #666;
+            text-align: center;
+            border-top: 1px solid #222;
+            padding-top: 20px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Gender Compass</h1>
+    <div class="subtitle">Quantifiable Identity Mapping System</div>
+
+    <div class="mode-toggle">
+        <button id="btn-simple" class="active" onclick="setMode('simple')">Simple Mode</button>
+        <button id="btn-advanced" onclick="setMode('advanced')">Advanced Vector Mode</button>
+    </div>
+
+    <!-- SIMPLE MODE -->
+    <div id="sec-simple" class="section active">
+        <label>Drag the slider to find your coordinate:</label>
+        <div class="slider-container">
+            <input type="range" id="simple-slider" min="0" max="1" step="0.01" value="0.5" oninput="calcSimple()">
+            <div class="slider-labels">
+                <span>Male (0.0)</span>
+                <span>Non-Binary (0.5)</span>
+                <span>Female (1.0)</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADVANCED MODE -->
+    <div id="sec-advanced" class="section">
+        <div class="form-group">
+            <label>Starting Chromosomes (Birth Vector):</label>
+            <select id="chromosomes" onchange="calcAdvanced()">
+                <option value="XY">XY Baseline (Typically Male Start)</option>
+                <option value="XX">XX Baseline (Typically Female Start)</option>
+                <option value="Intersex">Intersex Variant Baseline</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Net Transition Vector Magnitude (Distance Shift):</label>
+            <input type="number" id="vector-shift" min="0" max="1" step="0.05" value="0.0" oninput="calcAdvanced()">
+            <small style="color:#777;">0.0 = Cisgender path | 1.0 = Full binary transition shift</small>
+        </div>
+    </div>
+
+    <!-- OUTPUT SYSTEM -->
+    <div class="result-box">
+        <h3>Your Calculated Gender Identity String:</h3>
+        <div id="display-output" class="result-val">0.50 (Non-Binary Neutral)</div>
+    </div>
+</div>
+
+<footer>
+    Concept and mathematical logic invented by You, built with AI assistance.<br>
+    Global open-source identity project. Free forever.
+</footer>
+
+<script>
+    function setMode(mode) {
+        document.getElementById('btn-simple').classList.remove('active');
+        document.getElementById('btn-advanced').classList.remove('active');
+        document.getElementById('sec-simple').classList.remove('active');
+        document.getElementById('sec-advanced').classList.remove('active');
+
+        if(mode === 'simple') {
+            document.getElementById('btn-simple').classList.add('active');
+            document.getElementById('sec-simple').classList.add('active');
+            calcSimple();
+        } else {
+            document.getElementById('btn-advanced').classList.add('active');
+            document.getElementById('sec-advanced').classList.add('active');
+            calcAdvanced();
+        }
+    }
+
+    function calcSimple() {
+        const val = parseFloat(document.getElementById('simple-slider').value);
+        let label = "Non-Binary Spectrum";
+        if (val === 0) label = "Absolute Male";
+        else if (val === 0.5) label = "Perfect Non-Binary Neutral";
+        else if (val === 1) label = "Absolute Female";
+        else if (val < 0.5) label = "Masculine Leaning Spectrum";
+        else if (val > 0.5) label = "Feminine Leaning Spectrum";
+
+        document.getElementById('display-output').innerText = `${val.toFixed(2)} (${label})`;
+    }
+
+    function calcAdvanced() {
+        const chrom = document.getElementById('chromosomes').value;
+        const shift = parseFloat(document.getElementById('vector-shift').value) || 0;
+        
+        let label = "";
+        if (chrom === "XY") {
+            if (shift === 0) label = "Cisgender Male Path";
+            else if (shift === 1) label = "Transgender Female Path";
+            else label = `XY Shifted Vector (+${shift.toFixed(2)})`;
+        } else if (chrom === "XX") {
+            if (shift === 0) label = "Cisgender Female Path";
+            else if (shift === 1) label = "Transgender Male Path";
+            else label = `XX Shifted Vector (+${shift.toFixed(2)})`;
+        } else {
+            label = `Intersex Origin Vector Alignment (+${shift.toFixed(2)})`;
+        }
+
+        document.getElementById('display-output').innerText = `${chrom} Δ ${shift.toFixed(2)} [${label}]`;
+    }
+</script>
+
+</body>
+</html>
