@@ -6,71 +6,52 @@
     <title>The Gender Vector Compass</title>
     <style>
         :root {
-            --bg-color: #0b0d11;
-            --card-bg: #131722;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --border-color: #22293a;
-            --slate-blue: #64748b;
-            --terracotta: #e07a5f;
-            --sage: #81b29a;
-            --charcoal: #1e293b;
-            --accent-active: #3b82f6;
+            --bg-color: #0d1117;
+            --card-bg: #161b22;
+            --text-main: #f0f6fc;
+            --text-muted: #8b949e;
+            --border-color: #30363d;
+            --masc-blue: #388bfd;
+            --fem-red: #f85149;
+            --fluid-amber: #f0883e;
+            --slider-track: #21262d;
         }
 
         * {
             box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             -webkit-tap-highlight-color: transparent;
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             background-color: var(--bg-color);
             color: var(--text-main);
-            margin: 0;
-            padding: 16px;
             display: flex;
-            flex-direction: column;
-            align-items: center;
             justify-content: center;
+            align-items: center;
             min-height: 100vh;
-            overflow-x: hidden;
+            padding: 20px;
         }
 
         .container {
-            max-width: 520px;
             width: 100%;
+            max-width: 600px;
             background: var(--card-bg);
-            padding: 32px 24px;
-            border-radius: 20px;
             border: 1px solid var(--border-color);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
-            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
-            will-change: transform;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
         }
 
-        h1 { 
-            text-align: center; 
-            margin: 0 0 6px 0; 
-            font-size: 1.6rem;
-            font-weight: 700;
-            letter-spacing: -0.02em;
-        }
-
-        .subtitle { 
-            text-align: center; 
-            color: var(--text-muted); 
-            margin-bottom: 28px; 
-            font-size: 0.9rem; 
-            line-height: 1.4;
-        }
-
+        /* Mode Selector Tabs */
         .mode-toggle {
             display: flex;
-            background: #1a202c;
+            background: #0d1117;
             padding: 4px;
-            border-radius: 99px;
-            margin-bottom: 28px;
+            border-radius: 8px;
+            margin-bottom: 24px;
             border: 1px solid var(--border-color);
         }
 
@@ -79,244 +60,270 @@
             background: transparent;
             color: var(--text-muted);
             border: none;
-            height: 44px; 
-            border-radius: 99px;
+            padding: 10px;
+            border-radius: 6px;
             cursor: pointer;
             font-weight: 600;
             font-size: 0.9rem;
-            transition: all 0.25s ease;
+            transition: all 0.2s ease;
         }
 
         .mode-toggle button.active {
-            background: var(--charcoal);
-            color: var(--text-main);
-        }
-
-        .section { 
-            display: none; 
-            opacity: 0;
-            transform: translateY(8px);
-            transition: opacity 0.35s ease, transform 0.35s ease;
-        }
-        
-        .section.active { 
-            display: block; 
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        .form-group { 
-            margin-bottom: 20px; 
-        }
-        
-        label { 
-            display: block; 
-            margin-bottom: 8px; 
-            font-weight: 500; 
-            font-size: 0.9rem;
-        }
-
-        select {
-            width: 100%;
-            height: 44px;
-            padding: 0 12px;
-            background: #1a202c;
-            border: 1px solid var(--border-color);
-            color: var(--text-main);
-            border-radius: 10px;
-            font-size: 0.95rem;
-            outline: none;
-        }
-
-        .vector-list {
-            background: #161b26;
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            padding: 12px;
-            margin-bottom: 16px;
-            max-height: 150px;
-            overflow-y: auto;
-        }
-
-        .vector-item {
-            display: flex;
-            justify-content: space-between;
-            font-family: monospace;
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            padding: 4px 0;
-            border-bottom: 1px solid #1f2635;
-        }
-
-        .btn-add {
-            background: var(--charcoal);
+            background: #21262d;
             color: var(--text-main);
             border: 1px solid var(--border-color);
-            padding: 10px 16px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 600;
-            width: 100%;
-            margin-bottom: 20px;
-            transition: background 0.2s;
         }
 
-        .btn-add:hover {
-            background: #2d3748;
-        }
+        .section { display: none; }
+        .section.active { display: block; }
 
+        /* Simple 1D Mode Slider */
         .slider-wrapper {
             position: relative;
-            padding: 10px 0;
+            padding: 20px 0;
         }
 
+        .simple-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* 2D Vector Graph System */
+        .graph-area {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1.2 / 1;
+            background: #0d1117;
+            border-left: 2px solid var(--border-color);
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 24px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        /* Graph Axis Labels inside the window */
+        .axis-label {
+            position: absolute;
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 8px;
+        }
+        .label-y { top: 0; left: 0; color: var(--fem-red); }
+        .label-x { bottom: 0; right: 0; color: var(--masc-blue); }
+        .label-origin { bottom: 0; left: 0; color: var(--text-muted); font-size: 0.75rem; }
+        .label-max { top: 0; right: 0; color: #d29922; }
+
+        /* Vector Line Canvas and Dynamic Plotting Dot */
+        svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .vector-line {
+            stroke: var(--fem-red);
+            stroke-width: 2.5;
+            transition: all 0.1s ease;
+        }
+
+        .plot-dot {
+            fill: var(--masc-blue);
+            stroke: rgba(56, 139, 253, 0.4);
+            stroke-width: 8;
+            transition: all 0.1s ease;
+        }
+
+        /* Data Readout Rows */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            text-align: center;
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 16px;
+        }
+
+        .stat-box h4 {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-box p {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        /* Chromosomal Tab Selectors */
+        .chrom-title {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .chrom-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .chrom-tabs button {
+            background: #21262d;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 10px 4px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.15s ease;
+        }
+
+        .chrom-tabs button.active {
+            background: var(--masc-blue);
+            border-color: var(--masc-blue);
+            color: #ffffff;
+        }
+
+        /* Range Controls Form Groups */
+        .control-group {
+            margin-bottom: 16px;
+        }
+
+        .control-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        /* Standardized Slider Input Design */
         input[type=range] {
             width: 100%;
             -webkit-appearance: none;
             appearance: none;
-            background: #1e293b;
+            background: var(--slider-track);
             height: 6px;
-            border-radius: 99px;
+            border-radius: 4px;
             outline: none;
         }
 
         input[type=range]::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
-            width: 20px;
-            height: 20px;
+            width: 18px;
+            height: 18px;
             border-radius: 50%;
             background: var(--text-main);
-            border: 2px solid var(--card-bg);
-            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
             cursor: pointer;
+            border: 2px solid var(--card-bg);
         }
 
-        .slider-labels {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 10px;
-            font-size: 0.75rem;
-            color: var(--text-muted);
-        }
+        #masc-slider::-webkit-slider-thumb { background: var(--masc-blue); }
+        #fem-slider::-webkit-slider-thumb { background: var(--fem-red); }
+        #fluid-slider::-webkit-slider-thumb { background: var(--fluid-amber); }
 
-        .result-box {
-            background: #161b26;
-            padding: 24px;
-            border-radius: 14px;
+        /* Output Summary Display Card */
+        .result-panel {
+            background: #0d1117;
             border: 1px solid var(--border-color);
-            margin-top: 24px;
+            border-radius: 10px;
+            padding: 16px;
             text-align: center;
+            margin-top: 12px;
         }
 
-        .result-box h3 {
-            margin: 0 0 8px 0;
+        .result-panel h3 {
             font-size: 0.75rem;
             color: var(--text-muted);
             text-transform: uppercase;
-            letter-spacing: 0.1em;
+            margin-bottom: 4px;
+            letter-spacing: 0.08em;
         }
 
-        .result-val { 
-            font-size: 1.35rem; 
-            font-weight: 600; 
-            color: var(--text-main);
+        .result-string {
+            font-size: 1.2rem;
+            font-weight: 600;
         }
 
         footer {
-            margin-top: 40px;
+            margin-top: 24px;
             font-size: 0.75rem;
-            color: #475569;
+            color: var(--text-muted);
             text-align: center;
-            line-height: 1.6;
-            width: 100%;
+            line-height: 1.5;
         }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h1>Gender Compass</h1>
-    <div class="subtitle">A Quantifiable System for Tracking Identity Pathing</div>
-
     <div class="mode-toggle">
-        <button id="btn-simple" class="active" onclick="setMode('simple')">Simple Mode</button>
-        <button id="btn-advanced" onclick="setMode('advanced')">Advanced Mode (Stepping Stones)</button>
+        <button id="tab-simple" class="active" onclick="switchMode('simple')">Simple Mode (1D)</button>
+        <button id="tab-advanced" onclick="switchMode('advanced')">Advanced Mode (2D Vector Graph)</button>
     </div>
 
-    <!-- SIMPLE MODE -->
-    <div id="sec-simple" class="section active">
-        <label for="simple-slider">Plot position on the closed baseline:</label>
+    <!-- SIMPLE MODE SECTION -->
+    <div id="panel-simple" class="section active">
         <div class="slider-wrapper">
-            <input type="range" id="simple-slider" min="0" max="1" step="0.01" value="0.5" oninput="calcSimple()">
-            <div class="slider-labels">
-                <span>Male (0.0)</span>
-                <span>Non-Binary (0.5)</span>
-                <span>Female (1.0)</span>
+            <input type="range" id="simple-slider" min="0" max="100" value="50" oninput="runCalculation()">
+            <div class="simple-labels">
+                <span>Male (0%)</span>
+                <span>Non-Binary (50%)</span>
+                <span>Female (100%)</span>
             </div>
         </div>
     </div>
 
-    <!-- ADVANCED MODE -->
-    <div id="sec-advanced" class="section">
-        <div class="form-group">
-            <label for="chromosomes">1. Select Your Start (Chromosomes)</label>
-            <select id="chromosomes" onchange="resetAdvanced()">
-                <option value="XY">XY Baseline Vector (Starts at 0.0)</option>
-                <option value="XX">XX Baseline Vector (Starts at 1.0)</option>
-                <option value="XXY">XXY Variant Vector (Starts at 0.5)</option>
-                <option value="XO">XO Variant Vector (Starts at 0.5)</option>
-            </select>
-        </div>
-
-        <div class="form-group">
-            <label>2. Add Your Transition Vectors (Stepping Stones)</label>
-            <div style="display: flex; gap: 10px; margin-bottom: 10px;">
-                <select id="vector-direction" style="flex: 2;">
-                    <option value="masc">Shift Toward Masculine (-)</option>
-                    <option value="fem">Shift Toward Feminine (+)</option>
-                </select>
-                <select id="vector-magnitude" style="flex: 1;">
-                    <option value="0.1">0.1</option>
-                    <option value="0.2">0.2</option>
-                    <option value="0.3">0.3</option>
-                    <option value="0.4">0.4</option>
-                    <option value="0.5">0.5</option>
-                </select>
-            </div>
-            <button class="btn-add" onclick="addVector()">+ Add Stepping Stone Arrow</button>
+    <!-- ADVANCED 2D VECTOR MODE SECTION -->
+    <div id="panel-advanced" class="section">
+        <!-- Interactive Coordinate Map Plane -->
+        <div class="graph-area">
+            <div class="axis-label label-y">Feminine Vector ↑</div>
+            <div class="axis-label label-x">Masculine Vector →</div>
+            <div class="axis-label label-origin">Agender (0,0)</div>
+            <div class="axis-label label-max">Androgynous Max</div>
             
-            <div class="vector-list" id="vector-display-list">
-                <!-- Added stepping stone shifts go here dynamically -->
+            <svg>
+                <line id="graph-line" class="vector-line" x1="0" y1="100%" x2="0" y2="100%"></line>
+                <circle id="graph-dot" class="plot-dot" cx="0" cy="100%" r="6"></circle>
+            </svg>
+        </div>
+
+        <!-- Live Metrics Readout Panel -->
+        <div class="stats-grid">
+            <div class="stat-box">
+                <h4>Masculine Bias</h4>
+                <p id="readout-masc">0%</p>
+            </div>
+            <div class="stat-box">
+                <h4>Feminine Bias</h4>
+                <p id="readout-fem">0%</p>
+            </div>
+            <div class="stat-box">
+                <h4>Vector State</h4>
+                <p id="readout-state" style="color: var(--text-main);">Neutral</p>
             </div>
         </div>
 
-        <div class="form-group">
-            <label for="adv-fluidity">3. Add Fluidity (Imaginary Field Axis - <i>i</i>)</label>
-            <div class="slider-wrapper">
-                <input type="range" id="adv-fluidity" min="0" max="1" step="0.01" value="0.0" oninput="runAdvancedCalculation()">
-                <div class="slider-labels">
-                    <span>Static (0.0i)</span>
-                    <span>Flexible (0.5i)</span>
-                    <span>Highly Fluid (1.0i)</span>
-                </div>
-            </div>
+        <!-- Chromosomal Setup Panel -->
+        <div class="chrom-title">Chromosomal Starting Vectors</div>
+        <div class="chrom-tabs">
+            <button id="chrom-xy" class="active" onclick="setChromosome('XY')">XY Standard</button>
+            <button id="chrom-xx" onclick="setChromosome('XX')">XX Standard</button>
+            <button id="chrom-variant" onclick="setChromosome('Variant')">Variant / Other</button>
         </div>
-    </div>
 
-    <div class="result-box">
-        <h3>Calculated Gender Vector Code</h3>
-        <div id="display-output" class="result-val">0.50 [Perfect Non-Binary Neutral]</div>
-    </div>
-</div>
-
-<footer>
-    Concept & mathematical framework engineered by You. <br>
-    Built matching elite web usability principles. Open source & free forever.
-</footer>
-
-<script>
-    let steppingStones = [];
-
-    function setMode(mode) {
-        const btnSimple = document.getElementById('btn-simple');
